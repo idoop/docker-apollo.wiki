@@ -113,9 +113,10 @@ services:
 
 云上部署的情况和分布式部署大同小异，只是因为线下部署Potal需要做一点需要改变。
 
-> 类似阿里云这样的可能是通过弹性IP访问云上的Apollo服务，那么需要配置数据库中的`ServerConfig`表`eureka.service.url`字段值为弹性IP地址,并在弹性IP绑定的ECS上的docker容器启动时传入环境地址，即Pro环境服务就将`PRO_IP`设置为弹性IP地址，且只用修改弹性IP绑定的那台ECS的docker容器即可，其他已经运行中的服务可以不用改.
+> 类似阿里云这样的可能是通过弹性IP访问云上的Apollo服务，那么需要配置数据库中的`ServerConfig`表`eureka.service.url`字段值为弹性IP地址与端口,并在弹性IP绑定的ECS上的docker容器启动时传入环境地址，即Pro环境服务就将`PRO_IP`设置为弹性IP地址，且只用修改弹性IP绑定的那台ECS的docker容器即可，其他已经运行中的服务可以不用改.
 >
 > 弹性IP地址也可以用域名替换
+
 
 云上Pro环境部署配置，假设弹性IP为`1.1.1.1`。
 ``` yaml
