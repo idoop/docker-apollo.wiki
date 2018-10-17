@@ -4,6 +4,9 @@ Welcome to the docker-apollo wiki!
 
 [TOC]
 
+## 0. Kubernetes中部署
+
+[点这儿查看]()
 
 ## 1. All in One 方式
 
@@ -16,9 +19,9 @@ services:
   apollo-all-in-one:
     container_name: apollo-all-in-one
     image: idoop/docker-apollo:latest
-    restart: on-failure
-    # 暂时只能用 "host"模式，否则将出现504错误
-    network_mode: "host"
+    restart: always
+    #  如果portal出现504错误，则使用"host"模式
+    # network_mode: "host"
     environment:
       # 开启Potal,配置MySQL地址与账户密码
       # 配置数据库ServerConfig表apollo.portal.envs字段值为要开启的环境，这里是：dev,fat,uat
@@ -59,17 +62,16 @@ version: '2'
 services: 
   apollo-dev:
     image: idoop/docker-apollo:latest
-    restart: on-failure
-    network_mode: host
+    restart: always
+    ports:
+      - "80:8080"
+      - "80:8090"
     environment:
       DEV_DB: jdbc:mysql://10.0.0.8:3306/ApolloConfigDBDev?characterEncoding=utf8
       DEV_DB_USER: root
       DEV_DB_PWD: password
-      # DEV环境若不修改端口，则config默认就是8080，admin是8090
-      DEV_ADMIN_PORT: 90
-      DEV_CONFIG_PORT: 80
       # 这里用域名也可以，但要保证能被正常解析出IP.
-      DEV_IP: 10.0.1.99
+      DEV_LB: 10.0.1.99
 ```
 
 Fat的`docker-compose`配置,放在多个服务器上启动.
@@ -80,13 +82,14 @@ version: '2'
 services:
   apollo-fat:
     image: idoop/docker-apollo:latest
-    restart: on-failure
-    network_mode: host
+    restart: always
+    ports:
+      - "8081:8081"
+      - "8091:8091"
     environment:
       FAT_DB: jdbc:mysql://10.0.0.8:3306/ApolloConfigDBFat?characterEncoding=utf8
       FAT_DB_USER: root
       FAT_DB_PWD: password
-      # FAT环境若不修改端口，则config默认就是8081，admin是8091
       # 这里用域名也可以，但要保证能被正常解析出IP.
       FAT_IP: 10.0.1.99
 ```
@@ -98,7 +101,8 @@ services:
   portal:
     container_name: apollo-portal
     image: idoop/docker-apollo:latest
-    restart: on-failure
+    restart: always
+    #  portal容易出现504错误，可以直接"host"模式
     network_mode: host
     environment:
       # 配置数据库ServerConfig表apollo.portal.envs字段值为要开启的环境，这里是：dev,fat
@@ -113,7 +117,7 @@ services:
 
 云上部署的情况和分布式部署大同小异，只是因为线下部署Potal需要做一点需要改变。
 
-> 类似阿里云这样的可能是通过弹性IP访问云上的Apollo服务，那么需要配置数据库中的`ServerConfig`表`eureka.service.url`字段值为弹性IP地址与端口,并在弹性IP绑定的ECS上的docker容器启动时传入环境地址，即Pro环境服务就将`PRO_IP`设置为弹性IP地址，且只用修改弹性IP绑定的那台ECS的docker容器即可，其他已经运行中的服务可以不用改.
+> 类似阿里云这样的可能是通过弹性IP访问云上的Apollo服务，那么需要配置数据库中的`ServerConfig`表`eureka.service.url`字段值为弹性IP地址与端口,并在弹性IP绑定的ECS上的docker容器启动时传入环境地址，即Pro环境服务就将`PRO_LB`设置为弹性IP地址，且只用修改弹性IP绑定的那台ECS的docker容器即可，其他已经运行中的服务可以不用改.
 >
 > 弹性IP地址也可以用域名替换
 
@@ -124,15 +128,17 @@ version: '2'
 services:
   apollo-pro
     image: idoop/docker-apollo:latest
-    restart: on-failure
-    network_mode: host
+    restart: always
+    # Pro环境端口config默认就是8083，admin是8093
+    ports:
+      - "8083:8083"
+      - "8093:8093"
     environment:
       PRO_DB: jdbc:mysql://xxx.xxx.com:3306/ApolloConfigDB?characterEncoding=utf8
       PRO_DB_USER: root
       PRO_DB_PWD: password
-      # Pro环境若不修改端口，则config默认就是8083，admin是8093
       # 可以只在弹性IP绑定的那个ECS上配置.
-      PRO_IP: 1.1.1.1
+      PRO_LB: 1.1.1.1
 ```
 线下Portal
 ``` yaml
@@ -140,7 +146,7 @@ version: '2'
 services:
   apollo-portal
     image: idoop/docker-apollo:latest
-    restart: on-failure
+    restart: always
     network_mode: host
     environment:
       PORTAL_DB: jdbc:mysql://10.0.0.8:3306/ApolloPortalDB?characterEncoding=utf8
