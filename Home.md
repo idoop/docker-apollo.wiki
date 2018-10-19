@@ -6,7 +6,7 @@ Welcome to the docker-apollo wiki!
 
 ## 0. Kubernetes中部署
 
-[点这儿查看]()
+[点这儿查看](https://github.com/idoop/docker-apollo/wiki/Kubernetes%E9%83%A8%E7%BD%B2%E6%96%B9%E5%BC%8F)
 
 ## 1. All in One 方式
 
@@ -60,7 +60,7 @@ Dev的`docker-compose`配置,放在多个服务器上启动.
 > 1. 配置字段值为`http://10.0.1.99:80/eureka/`,容器中会启动admin服务和config服务.这种配置的优点是portal端直接连上来可以看到连接数,并且portal端的容器中可以不用启动config和admin服务,直接配置远程地址.缺点则是每个容器中都会多一个admin服务,一个admin大概占用240-260MB的内存.
 > 2. 配置字段值为`http://localhost:8080/eureka/`,并且需要设置`ONLY_CONFIG`环境变量为`TRUE`,则容器中只会启动config服务.这种配置的优点是节省了内存和cpu的消耗.但是缺点也很明显,portal的容器需要配置admin和config服务启动,这样一来则portal也需要连接对应环境的数据库地址.若是portal和config都在同一个网络中,则并无大碍,可如果两者是在不同网络,则需要暴露数据库的地址给portal,若不想暴露mysql可以参考下方**云上config 线下portal**的例子.
 
-这里我们使用**2**的方法配置.
+dev我们使用**2**的方法配置.
 ``` yaml
 version: '2'
 services: 
@@ -87,7 +87,7 @@ Fat的`docker-compose`配置,放在多个服务器上启动.
 > 1. 配置字段值为`http://10.0.1.99:8081/eureka/`,优缺点同上.
 > 2. 配置字段值为`http://localhost:8081/eureka/`并设置`ONLY_CONFIG`值,优缺点同上.
 
-这里用**1**的方法配置.
+fat用**1**的方法配置.
 ``` yaml
 version: '2'
 services:
@@ -144,7 +144,7 @@ services:
     network_mode: host
     environment:
       ONLY_CONFIG: "TRUE"
-      PRO_DB: jdbc:mysql://10.0.0.8:3306/ApolloConfigDBPro?characterEncoding=utf8
+      PRO_DB: jdbc:mysql://xxx.xxx.com:3306/ApolloConfigDBPro?characterEncoding=utf8
       PRO_DB_USER: root
       PRO_DB_PWD: password
       # 如果有负载均衡器,则可以配置LB参数
@@ -177,7 +177,7 @@ services:
     restart: always
     network_mode: host
     environment:
-      PORTAL_DB: jdbc:mysql://10.0.0.8:3306/ApolloPortalDB?characterEncoding=utf8
+      PORTAL_DB: jdbc:mysql://xxx.xxx.com:3306/ApolloPortalDB?characterEncoding=utf8
       PORTAL_DB_USER: root
       PORTAL_DB_PWD: password
       PRO_URL: http://1.1.1.1:8083
