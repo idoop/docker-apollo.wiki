@@ -77,10 +77,9 @@ services:
   apollo-dev:
     image: idoop/docker-apollo:latest
     restart: always
-    # 也可以用使用host模式,不过会同时暴露config和admin
+    # admin和config都运行着,但此处只需暴露config. 当然也可以用使用host网络模式,不过会同时暴露config和admin
     ports:
     - 8080:8080
-    # 虽然admin和config都运行着,但只需暴露config
     environment:
       DEV_DB: jdbc:mysql://10.0.0.8:3306/ApolloConfigDBDev?characterEncoding=utf8
       DEV_DB_USER: root
